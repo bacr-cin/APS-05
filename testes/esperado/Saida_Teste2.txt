@@ -1,0 +1,104 @@
+============================================================
+APS 05 - SIMULAÇÃO DE ESCALONAMENTO DE PROCESSOS
+============================================================
+Arquivo de entrada: Teste2.txt
+nProc = 5 | quantum = 3 ms | tTroca = 2 ms
+
+Processos de entrada:
+ ID | Tch | Prio | Tcpu
+----+-----+------+-----
+  1 |   0 |    3 |    2
+  2 |   0 |    2 |    5
+  3 |   3 |    1 |    3
+  4 |   6 |    1 |    2
+  5 |  30 |    2 |    5
+
+=== ROUND ROBIN (quantum = 3 ms) ===
+
+Tempos por processo (ms):
+ ID | Tch | Prio | Tcpu | Tfim | Retorno | Espera
+----+-----+------+------+------+---------+-------
+  1 |   0 |    3 |    2 |    2 |       2 |      0
+  2 |   0 |    2 |    5 |   20 |      20 |     15
+  3 |   3 |    1 |    3 |   12 |       9 |      6
+  4 |   6 |    1 |    2 |   16 |      10 |      8
+  5 |  30 |    2 |    5 |   35 |       5 |      0
+
+Tempo médio de retorno: 9,20 ms
+Tempo médio de espera: 5,80 ms
+Número de chaveamentos de processos: 4
+Tempo total gasto em chaveamentos: 8 ms (4 x 2 ms)
+Overhead de chaveamento: 8 / 35 = 0,2286 (22,86%)
+Tempo total para executar todos os processos: 35 ms
+
+Linha do tempo de ocupação da CPU:
+[ 0 -  2) P1
+[ 2 -  4) Escalonador
+[ 4 -  7) P2
+[ 7 -  9) Escalonador
+[ 9 - 12) P3
+[12 - 14) Escalonador
+[14 - 16) P4
+[16 - 18) Escalonador
+[18 - 20) P2
+[20 - 30) Ocioso
+[30 - 35) P5
+
+Diagrama de Gantt (Esc = Escalonador, --- = Ocioso):
+| P1 | Esc | P2 | Esc | P3 | Esc | P4 | Esc |
+0    2     4    7     9    12    14   16    18
+
+| P2 | --- | P5 |
+18   20    30   35
+
+=== PRIORIDADE (preemptivo) ===
+
+Tempos por processo (ms):
+ ID | Tch | Prio | Tcpu | Tfim | Retorno | Espera
+----+-----+------+------+------+---------+-------
+  1 |   0 |    3 |    2 |   20 |      20 |     18
+  2 |   0 |    2 |    5 |   16 |      16 |     11
+  3 |   3 |    1 |    3 |    8 |       5 |      2
+  4 |   6 |    1 |    2 |   12 |       6 |      4
+  5 |  30 |    2 |    5 |   35 |       5 |      0
+
+Tempo médio de retorno: 10,40 ms
+Tempo médio de espera: 7,00 ms
+Número de chaveamentos de processos: 4
+Tempo total gasto em chaveamentos: 8 ms (4 x 2 ms)
+Overhead de chaveamento: 8 / 35 = 0,2286 (22,86%)
+Tempo total para executar todos os processos: 35 ms
+
+Linha do tempo de ocupação da CPU:
+[ 0 -  3) P2
+[ 3 -  5) Escalonador
+[ 5 -  8) P3
+[ 8 - 10) Escalonador
+[10 - 12) P4
+[12 - 14) Escalonador
+[14 - 16) P2
+[16 - 18) Escalonador
+[18 - 20) P1
+[20 - 30) Ocioso
+[30 - 35) P5
+
+Diagrama de Gantt (Esc = Escalonador, --- = Ocioso):
+| P2 | Esc | P3 | Esc | P4 | Esc | P2 | Esc |
+0    3     5    8     10   12    14   16    18
+
+| P1 | --- | P5 |
+18   20    30   35
+
+=== COMPARATIVO: ROUND ROBIN x PRIORIDADE ===
+
+Métrica                          |  Round Robin |   Prioridade
+---------------------------------+--------------+-------------
+Tempo médio de retorno (ms)      |         9,20 |        10,40
+Tempo médio de espera (ms)       |         5,80 |         7,00
+Número de chaveamentos           |            4 |            4
+Tempo total em chaveamentos (ms) |            8 |            8
+Overhead de chaveamento          |       22,86% |       22,86%
+Tempo total (ms)                 |           35 |           35
+
+Menor tempo médio de retorno: Round Robin
+Menor overhead de chaveamento: Empate
